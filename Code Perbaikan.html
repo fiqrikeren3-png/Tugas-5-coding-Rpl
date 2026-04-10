@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Code Audit - Konverter Grayscale</title>
+    <style>
+        body {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            min-height: 100vh; margin: 0; font-family: sans-serif; background-color: #f4f4f9;
+        }
+        .main-container {
+            display: flex; flex-direction: column; align-items: center; gap: 15px; padding: 20px;
+            background-color: #ffffff; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); width: 80%; max-width: 600px;
+        }
+        h1, h3, p { margin: 0; text-align: center; }
+        h1 { color: #2c3e50; }
+        h3 { color: #7f8c8d; font-weight: normal; margin-top: 20px; }
+        #imageCanvas { max-width: 100%; height: auto; border: 2px solid #ddd; border-radius: 4px; margin-top: 10px; }
+        .footer-identity { margin-top: auto; margin-bottom: 20px; font-size: 1.1em; color: #34495e; text-align: center; }
+        .identity-line-1 { font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="main-container">
+        <h1>Code Audit</h1>
+        <h3>Ubah Gambar ke Grayscale</h3>
+        <input type="file" id="imageInput" accept="image/*">
+        <canvas id="imageCanvas"></canvas>
+    </div>
+
+    <div class="footer-identity">
+        <p class="identity-line-1">Muhammad Fiqri Nazmul Hakim</p>
+        <p class="identity-line-2">2311102441174</p>
+    </div>
+
+    <script>
+        document.getElementById('imageInput').addEventListener('change', handleImageUpload);
+
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => loadImageToCanvas(e.target.result);
+            reader.readAsDataURL(file);
+        }
+
+        function loadImageToCanvas(imageSource) {
+            const img = new Image();
+            img.onload = () => {
+                const canvas = document.getElementById('imageCanvas');
+                const context = canvas.getContext('2d');
+
+                canvas.width = img.width;
+                canvas.height = img.height;
+                context.drawImage(img, 0, 0);
+
+                applyGrayscaleFilter(canvas, context);
+            };
+            img.src = imageSource;
+        }
+
+        function applyGrayscaleFilter(canvas, context) {
+            const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+            const pixels = imageData.data;
+
+            for (let i = 0; i < pixels.length; i += 4) {
+                const red = pixels[i];
+                const green = pixels[i + 1];
+                const blue = pixels[i + 2];
+
+                // Rumus untuk mencari nilai tengah RGB agar menjadi warna abu-abu
+                const grayscaleValue = (red + green + blue) / 3;
+
+                pixels[i] = grayscaleValue;     // Red
+                pixels[i + 1] = grayscaleValue; // Green
+                pixels[i + 2] = grayscaleValue; // Blue
+            }
+
+            context.putImageData(imageData, 0, 0);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Code Audit - Konverter Grayscale</title>
+    <style>
+        body {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            min-height: 100vh; margin: 0; font-family: sans-serif; background-color: #f4f4f9;
+        }
+        .main-container {
+            display: flex; flex-direction: column; align-items: center; gap: 15px; padding: 20px;
+            background-color: #ffffff; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); width: 80%; max-width: 600px;
+        }
+        h1, h3, p { margin: 0; text-align: center; }
+        h1 { color: #2c3e50; }
+        h3 { color: #7f8c8d; font-weight: normal; margin-top: 20px; }
+        #c1 { max-width: 100%; height: auto; border: 2px solid #ddd; border-radius: 4px; margin-top: 10px; }
+        .footer-identity { margin-top: auto; margin-bottom: 20px; font-size: 1.1em; color: #34495e; text-align: center; }
+        .identity-line-1 { font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="main-container">
+        <h1>Code Audit</h1>
+        <h3>Ubah Gambar ke Grayscale</h3>
+        <input type="file" id="f1" onchange="doStuff()">
+        <canvas id="c1"></canvas>
+    </div>
+
+    <div class="footer-identity">
+        <p class="identity-line-1">Muhammad Fiqri Nazmul Hakim</p>
+        <p class="identity-line-2">2311102441174</p>
+    </div>
+
+    <script>
+        // ini fungsi untuk melakukan semuanya
+        function doStuff() {
+            // ambil elemen html
+            var a = document.getElementById("f1");
+            var b = document.getElementById("c1");
+            var c = b.getContext("2d");
+
+            var d = a.files[0];
+            var e = new FileReader();
+
+            e.onload = function(event) {
+                var img = new Image();
+                img.onload = function() {
+                    b.width = img.width;
+                    b.height = img.height;
+                    c.drawImage(img, 0, 0);
+
+                    // ambil data
+                    var data1 = c.getImageData(0, 0, b.width, b.height);
+                    var data2 = data1.data;
+
+                    // perulangan
+                    for (var i = 0; i < data2.length; i += 4) {
+                        var x = (data2[i] + data2[i+1] + data2[i+2]) / 3;
+                        data2[i] = x; 
+                        data2[i+1] = x; 
+                        data2[i+2] = x; 
+                        // data2[i+3] = 255; ini jangan dihapus dulu
+                    }
+
+                    c.putImageData(data1, 0, 0);
+                }
+                img.src = event.target.result;
+            }
+            e.readAsDataURL(d); // baca d
+        }
+    </script>
+</body>
+</html>
